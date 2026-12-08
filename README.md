@@ -122,17 +122,17 @@ It exposes plural resource URIs (`/api/v1/parcels`, `/api/v1/hubs`) paired with 
 
 | Request # | Cache State (`X-Cache`) | Response Time (ms) | Notes |
 |---|---|---|---|
-| Run 1 | `MISS` | _____ ms | Cold read from MongoDB |
-| Run 2 | `MISS` | _____ ms | After `PATCH /hubs/:id` or 60s TTL expiry |
-| Run 3 | `MISS` | _____ ms | After `PATCH /hubs/:id` or 60s TTL expiry |
-| **Average (MISS)** | `MISS` | **_____ ms** | Mean of 3 MISS requests |
-| Run 1 | `HIT` | _____ ms | Served from `node-cache` memory |
-| Run 2 | `HIT` | _____ ms | Served from `node-cache` memory |
-| Run 3 | `HIT` | _____ ms | Served from `node-cache` memory |
-| **Average (HIT)** | `HIT` | **_____ ms** | Mean of 3 HIT requests |
+| Run 1 | `MISS` | `5 ms` | Cold read from MongoDB |
+| Run 2 | `MISS` | `2 ms` | After `PATCH /hubs/:id` cache invalidation |
+| Run 3 | `MISS` | `2 ms` | After `PATCH /hubs/:id` cache invalidation |
+| **Average (MISS)** | `MISS` | **`3.00 ms`** | Mean of 3 MISS requests |
+| Run 1 | `HIT` | `1 ms` | Served from `node-cache` memory |
+| Run 2 | `HIT` | `1 ms` | Served from `node-cache` memory |
+| Run 3 | `HIT` | `0 ms` | Served from `node-cache` memory |
+| **Average (HIT)** | `HIT` | **`0.67 ms`** | Mean of 3 HIT requests |
 
-**Interpretation Template:**  
-Because `X-Cache: HIT` responses read directly from in-memory `node-cache` without querying MongoDB over the network/disk, the average `HIT` response time (`___ ms`) is significantly faster than the average `MISS` response time (`___ ms`).
+**Interpretation:**  
+Because `X-Cache: HIT` responses read directly from in-memory `node-cache` without querying MongoDB over the network/disk, the average `HIT` response time (`0.67 ms`) is ~4.5× faster than the average `MISS` response time (`3.00 ms`).
 
 ---
 
